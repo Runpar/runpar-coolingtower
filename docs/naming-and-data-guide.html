@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>Runpar — กฎการตั้งชื่อและการดึงข้อมูล</title>
+<style>
+  @page { size: A4; margin: 16mm 15mm 16mm 15mm; }
+  :root { --ink:#1c1c1c; --muted:#5b5b5b; --gold:#9a6b00; --line:#e3ddd0; --soft:#faf7f0; --code:#f3f1ec; }
+  * { box-sizing: border-box; }
+  body { font-family: "Leelawadee UI", "Tahoma", sans-serif; color: var(--ink); font-size: 10.5pt; line-height: 1.6; margin: 0; }
+  h1 { font-size: 20pt; margin: 0 0 2mm; color: var(--ink); }
+  .sub { color: var(--muted); margin: 0 0 6mm; }
+  h2 { font-size: 14pt; color: var(--gold); border-bottom: 1.5px solid var(--line); padding-bottom: 1.5mm; margin: 7mm 0 3mm; break-after: avoid; }
+  h3 { font-size: 11.5pt; margin: 5mm 0 2mm; break-after: avoid; }
+  p { margin: 0 0 2.5mm; }
+  ul, ol { margin: 0 0 3mm; padding-left: 6mm; }
+  li { margin-bottom: 1mm; }
+  code { font-family: Consolas, "Courier New", monospace; font-size: 9.2pt; background: var(--code); padding: 0 1.2mm; border-radius: 1mm; }
+  pre { font-family: Consolas, "Courier New", monospace; font-size: 8.8pt; line-height: 1.45; background: var(--code); border-left: 3px solid var(--gold); padding: 3mm 4mm; margin: 0 0 3.5mm; white-space: pre-wrap; break-inside: avoid; }
+  table { width: 100%; border-collapse: collapse; margin: 0 0 4mm; font-size: 9.6pt; break-inside: avoid; }
+  th, td { border: 1px solid var(--line); padding: 1.6mm 2.2mm; text-align: left; vertical-align: top; }
+  th { background: var(--soft); font-weight: 700; }
+  .box { background: var(--soft); border: 1px solid var(--line); border-radius: 2mm; padding: 3mm 4mm; margin: 0 0 4mm; break-inside: avoid; }
+  .box.warn { border-color: #e6c48a; background: #fff8ea; }
+  .box b.t { display: block; margin-bottom: 1mm; }
+  .ok { color: #1e7a3a; font-weight: 700; }
+  .no { color: #b3261e; font-weight: 700; }
+  .toc { columns: 2; margin-bottom: 4mm; }
+  .pb { break-before: page; }
+  .foot { color: var(--muted); font-size: 8.5pt; margin-top: 8mm; border-top: 1px solid var(--line); padding-top: 2mm; }
+</style>
+</head>
+<body>
+
+<h1>กฎการตั้งชื่อและการดึงข้อมูล</h1>
+<p class="sub">เว็บ Runpar (runpar.co.th) · สำหรับผู้พัฒนา · อัปเดต 22 พ.ย. 2026 · รายละเอียดอยู่ใน <code>docs/</code></p>
+
+<div class="box">
+  <b class="t">สรุปสั้นที่สุด</b>
+  <ul>
+    <li>ดึงข้อมูลผ่าน <code>src/lib/api</code> เท่านั้น และดึงใน Server Component — <span class="no">ห้าม</span> <code>fetch</code> ใน component</li>
+    <li>อ้าง section ด้วย <b>Section Key</b> รูปแบบ <code>&lt;หน้า&gt;.&lt;ชื่อส่วน&gt;</code> เช่น <code>home.hero</code> — <span class="no">ห้าม</span>ใช้ UUID ในโค้ด</li>
+    <li>ข้อมูลติดต่อ (ที่อยู่ เบอร์ อีเมล LINE) ดึงจาก "ข้อมูลบริษัท" — <span class="no">ห้าม</span>ใช้ section ข้ามหน้า</li>
+    <li>component ชื่อ <code>PascalCase</code>, ฟังก์ชัน <code>camelCase</code>, ค่าคงที่ <code>UPPER_SNAKE_CASE</code></li>
+  </ul>
+</div>
+
+<h2>1. กฎการตั้งชื่อในโค้ด</h2>
+
+<table>
+  <tr><th style="width:28%">สิ่งที่ตั้งชื่อ</th><th style="width:30%">รูปแบบ</th><th>ตัวอย่างในโปรเจกต์</th></tr>
+  <tr><td>ไฟล์ component</td><td><code>PascalCase.tsx</code> (ไฟล์เดิมเป็น <code>.jsx</code>)<br>1 ไฟล์ = 1 component หลัก, <code>export default</code></td><td><code>HomeBanner.jsx</code>, <code>ServiceGallery.tsx</code>, <code>JsonLd.tsx</code></td></tr>
+  <tr><td>ไฟล์ใน <code>lib/</code>, <code>content/</code></td><td><code>kebab-case.ts</code>, export แบบ named</td><td><code>company-contact.ts</code>, <code>page-sections.ts</code>, <code>seo-pages.ts</code></td></tr>
+  <tr><td>ฟังก์ชัน / ตัวแปร</td><td><code>camelCase</code><br>ฟังก์ชันดึงข้อมูลขึ้นต้น <code>get</code></td><td><code>getSectionMap</code>, <code>buildMetadata</code>, <code>companyContactSection</code></td></tr>
+  <tr><td>ค่าคงที่ระดับไฟล์</td><td><code>UPPER_SNAKE_CASE</code></td><td><code>HOME_SECTIONS</code>, <code>STATIC_PATHS</code>, <code>REVALIDATE_SECONDS</code></td></tr>
+  <tr><td>type / interface</td><td><code>PascalCase</code></td><td><code>Section</code>, <code>CompanyInfo</code>, <code>Blog</code></td></tr>
+  <tr><td>hook</td><td><code>useXxx</code> ใน <code>src/hooks/</code> (สร้างเมื่อมี hook ใช้ซ้ำจริง)</td><td>—</td></tr>
+  <tr><td>ไฟล์ใหม่</td><td colspan="2">เขียนเป็น TypeScript (<code>.ts</code>/<code>.tsx</code>) ทุกครั้ง · component <code>.jsx</code> เดิมแปลงเป็น <code>.tsx</code> ได้ตอนแก้ไฟล์นั้น</td></tr>
+</table>
+
+<h3>ไฟล์ไหนอยู่ที่ไหน</h3>
+<table>
+  <tr><th style="width:36%">โฟลเดอร์</th><th>ใส่อะไร</th></tr>
+  <tr><td><code>src/app/[locale]/…/page.tsx</code></td><td>route — ดึงข้อมูล + <code>generateMetadata</code> + JSON-LD แล้วส่งให้ component (ทำให้บางที่สุด)</td></tr>
+  <tr><td><code>src/components/sections/&lt;หน้า&gt;/</code></td><td>ส่วนของแต่ละหน้า แยกโฟลเดอร์: <code>home</code>, <code>about</code>, <code>services</code>, <code>blog</code>, <code>contact</code></td></tr>
+  <tr><td><code>src/components/layout/</code></td><td>ส่วนที่อยู่ทุกหน้า (Header, Footer, Chat, CookieConsent …)</td></tr>
+  <tr><td><code>src/components/seo/</code>, <code>ui/</code></td><td>JSON-LD / ชิ้นส่วนที่ใช้ซ้ำ (<code>Button</code>, <code>GoldRule</code>, <code>Eyebrow</code>, <code>Container</code>, <code>CloudinaryImage</code>)</td></tr>
+  <tr><td><code>src/lib/api/</code></td><td><b>data layer — ที่เดียวที่เรียก API</b></td></tr>
+  <tr><td><code>src/content/</code></td><td>ข้อมูลคงที่: รายการ Section Key ของแต่ละหน้า, รายการบทความ, title/description หน้าคงที่</td></tr>
+  <tr><td><code>src/lib/</code></td><td><code>site.ts</code> (ข้อมูลบริษัทสำรอง), <code>env.ts</code>, <code>seo.ts</code>, <code>structured-data.ts</code>, <code>i18n.ts</code></td></tr>
+</table>
+
+<h2>2. กฎการตั้ง Section Key (ในหลังบ้าน)</h2>
+<p>ทุก section ในหลังบ้านต้องมี <b>Section Key</b> ที่ไม่ซ้ำ — โค้ดหา section ด้วย key นี้ ถ้าไม่มี key เว็บจะหา section นั้นไม่เจอ</p>
+
+<table>
+  <tr><th style="width:26%">หน้า</th><th style="width:38%">รูปแบบ key</th><th>ตัวอย่าง</th></tr>
+  <tr><td>หน้าแรก</td><td><code>home.&lt;ชื่อส่วน&gt;</code></td><td><code>home.hero</code>, <code>home.banner</code>, <code>home.process</code></td></tr>
+  <tr><td>เกี่ยวกับเรา</td><td><code>about.&lt;ชื่อส่วน&gt;</code></td><td><code>about.vision</code>, <code>about.quality</code></td></tr>
+  <tr><td>ติดต่อเรา</td><td><code>contact.&lt;ชื่อส่วน&gt;</code></td><td><code>contact.main</code></td></tr>
+  <tr><td>หน้ารวมบริการ</td><td><code>services.overview.&lt;ชื่อส่วน&gt;</code></td><td><code>services.overview.main-services-include</code></td></tr>
+  <tr><td>หน้าบริการย่อย</td><td><code>services.&lt;slug บริการ&gt;.&lt;ชื่อส่วน&gt;</code></td><td><code>services.anti-scale.corrosion-inhibitors</code></td></tr>
+</table>
+
+<ul>
+  <li>ตัวพิมพ์เล็ก ภาษาอังกฤษ คั่นคำด้วย <code>-</code> คั่นระดับด้วย <code>.</code> · ชื่อส่วนสั้น สื่อความหมาย (มาจากหัวข้อของ section)</li>
+  <li>ชื่อซ้ำในหน้าเดียวกัน → เติม <code>-2</code>, <code>-3</code> เช่น <code>services.anti-scale.main-ingredient-2</code></li>
+  <li>บทความไม่ใช้ section — อยู่ในแท็บ Blog ของหลังบ้าน (Markdown)</li>
+  <li><span class="no">ห้าม</span>ใช้ section เดียวกันข้ามหน้า (ไม่มี <code>shared.*</code>) — ถ้าเนื้อหาเหมือนกันหลายหน้า ให้สร้าง section แยกของแต่ละหน้า หรือถ้าเป็นข้อมูลบริษัท ให้ดึงจากข้อมูลบริษัท</li>
+  <li><span class="no">ห้าม</span>เปลี่ยน key ในหลังบ้านโดยไม่แก้ในโค้ด — section จะหายจากหน้าเว็บ</li>
+</ul>
+
+<h3>ชื่ออื่นที่ต้องตั้งให้ถูก</h3>
+<table>
+  <tr><th style="width:26%">สิ่งที่ตั้งชื่อ</th><th style="width:38%">รูปแบบ</th><th>ตัวอย่าง</th></tr>
+  <tr><td>slug บทความ / บริการ</td><td>อังกฤษตัวเล็ก คั่น <code>-</code> · <b>เป็น URL ถาวร ห้ามเปลี่ยน</b></td><td><code>cooling-tower-pm</code>, <code>panel-inspection</code></td></tr>
+  <tr><td>commit message</td><td>Conventional Commits ภาษาอังกฤษ · <b>1 งาน = 1 commit</b></td><td><code>feat(seo): add FAQPage schema</code>, <code>fix: …</code>, <code>docs: …</code></td></tr>
+  <tr><td>branch</td><td>ทำงานบน <code>develop</code> ตรงๆ ไม่ต้องแตก branch · deploy = PR <code>develop</code> → <code>main</code></td><td>—</td></tr>
+</table>
+
+<h2 class="pb">3. การดึงข้อมูล</h2>
+
+<h3>ข้อมูลไหลอย่างไร</h3>
+<pre>Hub API (หลังบ้าน)
+  /api/company/sections · /services-and-products · /info
+        │
+        ▼
+src/lib/api/      client.ts (timeout 10 วิ, ลองใหม่ 1 ครั้ง, cache) → mappers.ts (แปลง JSON เป็น type) → getXxx()
+        │
+        │   + src/content/   ลำดับ Section Key ของแต่ละหน้า, รายการบทความ, title/description
+        ▼
+src/app/[locale]/…/page.tsx   (Server Component)  → ส่งข้อมูลให้ components/sections/…  → HTML ที่มีเนื้อหาครบ</pre>
+
+<h3>กฎ (ห้ามละเมิด)</h3>
+<ol>
+  <li>เรียก API ผ่านฟังก์ชันใน <code>src/lib/api</code> เท่านั้น — <span class="no">ห้าม</span> <code>fetch</code> ใน component หรือ page</li>
+  <li>ดึงใน Server Component / <code>generateMetadata</code> — <span class="no">ห้าม</span>ดึงเนื้อหาหลักด้วย <code>useEffect</code> (Google จะไม่เห็นเนื้อหา)</li>
+  <li><span class="no">ห้าม</span>ใช้ sectionId (UUID) ในโค้ด ใช้ Section Key เสมอ</li>
+  <li><span class="no">ห้าม</span>เขียนเบอร์ อีเมล ที่อยู่ ลงในโค้ด — ดึงจากข้อมูลบริษัท (สำรองที่ <code>src/lib/site.ts</code>)</li>
+</ol>
+
+<h3>ฟังก์ชันที่มีให้ใช้ (import จาก <code>@/lib/api</code>)</h3>
+<table>
+  <tr><th style="width:36%">ฟังก์ชัน</th><th>ได้อะไร</th></tr>
+  <tr><td><code>getSection(key)</code></td><td>section เดียวตาม key เช่น <code>getSection("contact.main")</code></td></tr>
+  <tr><td><code>getSectionsByKeys(keys)</code></td><td>หลาย section เรียงตามลำดับของ <code>keys</code> (key ที่ไม่มีใน API ถูกข้าม)</td></tr>
+  <tr><td><code>getSectionMap({ ชื่อ: key })</code></td><td>object ชื่อ → section เช่น <code>getSectionMap(HOME_SECTIONS)</code> ได้ <code>{ hero, banner, … }</code></td></tr>
+  <tr><td><code>getServices()</code> / <code>getService(slug)</code></td><td>ข้อมูลบริการ (ชื่อ คำอธิบาย รูป แกลเลอรี)</td></tr>
+  <tr><td><code>getBlogs()</code> / <code>getBlog(slug)</code></td><td>บทความจากแท็บ Blog ของหลังบ้าน (ชื่อ คำอธิบาย Markdown รูปปก SEO)</td></tr>
+  <tr><td><code>getCompanyInfo()</code></td><td>ข้อมูลบริษัท: ชื่อ ที่อยู่ ผู้ติดต่อ social media (LINE, Facebook …)</td></tr>
+</table>
+<p>เรียกฟังก์ชันเดิมหลายครั้งใน request เดียว (page + metadata) ยิง API ครั้งเดียว ไม่ต้องกังวลเรื่องเรียกซ้ำ</p>
+
+<h3>ตัวอย่าง page</h3>
+<pre>// src/app/[locale]/about/page.tsx
+const locale = asLocale((await params).locale);
+const { vision, quality } = await getSectionMap(ABOUT_SECTIONS);   // ABOUT_SECTIONS อยู่ใน src/content/page-sections.ts
+const companyInfo = await getCompanyInfo();
+
+return (
+  &lt;&gt;
+    &lt;Vision locale={locale} visionData={vision} /&gt;
+    &lt;HomeContact locale={locale} homeContactData={companyContactSection(companyInfo)} /&gt;
+  &lt;/&gt;
+);</pre>
+
+<h3>ลำดับการแสดง = ลำดับในรายการ</h3>
+<pre>// src/content/page-sections.ts
+export const SERVICES_HERO_SECTIONS = [
+  "services.overview.industrial-chemicals-distribution",   // แสดงก่อน
+  "services.overview.consumer-goods-manufacturing-plants",
+  …
+] as const;</pre>
+<p>หน้าบริการแต่ละหน้า (<code>/services/&lt;slug&gt;</code>) ไม่ใช้ section — เนื้อหามาจาก "เนื้อหาเพิ่มเติม" (contentBlocks) ของบริการในหน้า "สินค้าและบริการ" ของหลังบ้าน เพิ่มบริการใหม่ไม่ต้องแก้โค้ด</p>
+<p>ในรายการ section ของบทความ ใช้ <code>"company.contact"</code> ตรงตำแหน่งที่ต้องการกล่องติดต่อ (สร้างจากข้อมูลบริษัท ไม่ใช่ section ในหลังบ้าน)</p>
+
+<h2 class="pb">4. ขั้นตอนที่ทำบ่อย</h2>
+
+<h3>เพิ่ม section ใหม่ในหน้าที่มีอยู่</h3>
+<ol>
+  <li>สร้าง section ในหลังบ้าน แล้วตั้ง Section Key เช่น <code>services.anti-scale.price-list</code></li>
+  <li>เติม key ในรายการของหน้านั้น ตรงตำแหน่งที่จะแสดง — หน้าแรก/about/หน้ารวมบริการ: <code>src/content/page-sections.ts</code> (หน้าบริการแต่ละหน้าแก้ที่เนื้อหาของบริการในหลังบ้านแทน)</li>
+  <li>รัน <code>npm run dev</code> ดูผล (ตั้ง <code>CONTENT_LIVE_MODE=true</code> ใน <code>.env.local</code> เพื่อเห็นข้อมูลสด)</li>
+</ol>
+
+<h3>เพิ่มบทความใหม่</h3>
+<ol>
+  <li>เพิ่มในแท็บ <b>Blog</b> ของหลังบ้าน — ไม่ต้องแก้โค้ด: ชื่อ, <code>slug</code>, คำอธิบายสั้น, รูปปก, SEO</li>
+  <li>เนื้อหาเป็น Markdown หัวข้อเริ่มที่ <code>##</code> (ชื่อบทความคือ h1) ห้ามข้ามระดับ</li>
+  <li>หน้า <code>/th|en/blog/&lt;slug&gt;</code>, metadata, JSON-LD และ sitemap ถูกสร้างให้อัตโนมัติ — ดูรายละเอียดใน <code>docs/seo-guide.md</code></li>
+</ol>
+
+<h3>เพิ่ม endpoint API ใหม่</h3>
+<ol>
+  <li><code>types.ts</code> เพิ่ม type → <code>mappers.ts</code> เพิ่ม <code>toXxx(raw)</code> (คืน <code>null</code> ถ้าข้อมูลผิดรูปแบบ)</li>
+  <li><code>cache.ts</code> เพิ่มชื่อใน <code>CacheKind</code> และเวลาใน <code>REVALIDATE_SECONDS</code></li>
+  <li>สร้าง <code>src/lib/api/xxx.ts</code> ใช้ <code>hubGet()</code> แล้ว export จาก <code>src/lib/api/index.ts</code></li>
+</ol>
+
+<h2>5. Cache และการเห็นข้อมูลใหม่</h2>
+<table>
+  <tr><th style="width:30%">ข้อมูล</th><th style="width:20%">เก็บ cache</th><th>หมายเหตุ</th></tr>
+  <tr><td>sections, services</td><td>1 ชั่วโมง</td><td rowspan="2">แก้หลังบ้านแล้วเว็บอัปเดตเองภายในเวลานี้</td></tr>
+  <tr><td>ข้อมูลบริษัท (info)</td><td>1 วัน</td></tr>
+</table>
+<div class="box">
+  <b class="t">อยากเห็นผลทันที</b>
+  ใส่ <code>CONTENT_LIVE_MODE=true</code> ใน <code>.env.local</code> (หรือ env บน Vercel ช่วงแก้เนื้อหา) แล้วรันใหม่ · แก้เสร็จแล้วลบออกบน Vercel เว็บจะเร็วขึ้น
+</div>
+<div class="box warn">
+  <b class="t">เนื้อหาหายหรือไม่อัปเดต</b>
+  ในเครื่อง: ลบโฟลเดอร์ <code>.next</code> แล้วรันใหม่ · บน Vercel: Settings → Data Cache → Purge Everything แล้ว Redeploy<br>
+  ถ้ายังหาย: เช็กว่า Section Key ในหลังบ้านตรงกับในโค้ดทุกตัวอักษร
+</div>
+
+<h2>6. ก่อนเปิด PR</h2>
+<pre>npm run lint &amp;&amp; npm run typecheck &amp;&amp; npm test
+npm run build &amp;&amp; npm start
+npm run check:seo -- http://localhost:3000     # ต้องผ่านทุกข้อ</pre>
+<p>ผ่านแล้ว commit และ push บน <code>develop</code> · จะขึ้นเว็บจริง: เปิด PR <code>develop</code> → <code>main</code></p>
+<p><b>เปลี่ยนกฎ ชื่อ path API หรือวิธีทำงาน</b> → ค้นแล้วไล่แก้ทุกที่ที่อ้างถึง (โค้ด, <code>docs/*</code> + PDF นี้, README, test) ใน commit เดียวกัน</p>
+<div class="box warn">
+  <b class="t">เช็ก develop ก่อนเริ่มงานทุกครั้ง</b>
+  <code>git fetch origin</code> แล้ว <code>git status -sb</code> ถ้าขึ้น <code>behind</code> แปลว่ามี commit ใหม่บน remote (เช่น merge PR แล้ว) → <code>git pull --ff-only origin develop</code> ก่อนแก้ไฟล์<br>
+  ก่อน push ให้ pull อีกรอบ · ห้าม <code>git push --force</code> · pull แล้วชน (conflict) ให้หยุดตรวจก่อน ห้ามเขียนทับ
+</div>
+
+<p class="foot">อ่านเพิ่ม: <code>docs/api.md</code> (endpoint และ type) · <code>docs/seo-guide.md</code> (เพิ่มหน้า/บทความ) · <code>docs/onboarding.md</code> (ไฟล์เดิมย้ายไปไหน)</p>
+
+</body>
+</html>
