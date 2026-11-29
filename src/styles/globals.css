@@ -1,0 +1,74 @@
+@import "tailwindcss";
+
+@theme {
+  --color-black: #000000;
+  --color-white: #ffffff;
+  --color-dark-gold: #775305;
+  --color-light-gold: #c08c15;
+  --color-gold: #a6770f;
+  --color-lux-gold: #c9a44c;
+  --color-lux-line: rgba(201, 164, 76, 0.28);
+  --color-lux-text: #ece6d8;
+  --color-lux-soft: #cfc8b8;
+  --color-lux-muted: #a39c88;
+  --color-lux-panel: #070707;
+}
+
+body {
+  font-family: var(--font-site), ui-sans-serif, system-ui, sans-serif;
+  font-size: 1rem;
+  line-height: 1.7;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-lux-gold);
+  outline-offset: 2px;
+}
+@keyframes scroll-left-to-right {
+  0% {
+    transform: translateX(-50%);
+  }
+  100% {
+    transform: translateX(0);
+  }
+}
+
+@keyframes scroll-right-to-left {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-scroll-left-to-right {
+  animation: scroll-left-to-right 30s linear infinite;
+}
+
+.animate-scroll-right-to-left {
+  animation: scroll-right-to-left 30s linear infinite;
+}
+
+/*
+ * ข้อความทองไล่สี (bg-clip-text) ระบายสีได้เฉพาะในกล่องของ element —
+ * วรรณยุกต์/สระบน (บรรทัดแรก) และสระล่าง (บรรทัดสุดท้าย) ภาษาไทยลอยออกนอกกล่องเมื่อระยะบรรทัดแคบ จึงหายไป
+ * เว้นที่บน–ล่างให้ทุกตัว (อยู่ใน base: class pt-/py- ที่ใส่เองยังมีผลเหนือกว่า)
+ */
+@layer base {
+  .bg-clip-text {
+    padding-top: 0.25em;
+    padding-bottom: 0.12em;
+  }
+}
+
+/* เมนูมือถือเปิดอยู่ → ยกแถบเมนูทั้งชั้นขึ้นเหนือปุ่มแชท/แถบคุกกี้ (MobileMenu ตั้ง data-mobile-menu บน <html>) */
+:root[data-mobile-menu="open"] .site-header {
+  z-index: 2000;
+}
+
+/* เมื่อแถบคุกกี้เปิด ยกปุ่มแชทขึ้นเหนือแถบ (ความสูงแถบถูกวัดแล้วตั้งเป็น --cookie-bar-h โดย CookieConsent) */
+:root[data-cookie-bar="open"] .chat-fab,
+:root[data-cookie-bar="open"] .scroll-top-fab {
+  bottom: calc(var(--cookie-bar-h, 120px) + 16px);
+}
