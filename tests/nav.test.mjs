@@ -6,7 +6,7 @@ test("navItems returns the fixed order and maps services to children", () => {
   const items = navItems([{ slug: "a", title: { th: "ล้าง", en: "" } }]);
   assert.deepEqual(
     items.map((i) => i.key),
-    ["home", "services", "blog", "about", "contact"],
+    ["home", "services", "products", "blog", "about", "contact"],
   );
   assert.deepEqual(items[1].children, [{ label: { th: "ล้าง", en: "ล้าง" }, path: "/services/a" }]);
 });
