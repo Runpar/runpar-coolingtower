@@ -4,7 +4,7 @@ import type { Locale } from "@/lib/i18n";
 export type NavService = { slug: string; title: Localized };
 
 export type NavItem = {
-  key: "home" | "services" | "blog" | "about" | "contact";
+  key: "home" | "services" | "products" | "blog" | "about" | "contact";
   label: Localized;
   path: string;
   children?: { label: Localized; path: string }[];
@@ -23,6 +23,7 @@ export function navItems(services: NavService[]): NavItem[] {
         path: `/services/${s.slug}`,
       })),
     },
+    { key: "products", label: { th: "สินค้า", en: "Products" }, path: "/products" },
     { key: "blog", label: { th: "บทความ", en: "Articles" }, path: "/blog" },
     { key: "about", label: { th: "เกี่ยวกับเรา", en: "About Us" }, path: "/about" },
     { key: "contact", label: { th: "ติดต่อเรา", en: "Contact Us" }, path: "/contact" },
