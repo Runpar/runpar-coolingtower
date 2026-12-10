@@ -5,7 +5,7 @@ import { site } from "@/lib/site";
  * title / description ของหน้าคงที่ (หน้าบริการและบทความดึงจาก API)
  * title ต้องไม่ซ้ำกันทุกหน้า ไม่เกิน 60 ตัวอักษร (TITLE_MAX), description ควรยาว 70–160 ตัวอักษรและมีคำค้นหลัก
  */
-export type StaticPageKey = "home" | "about" | "services" | "blog" | "contact";
+export type StaticPageKey = "home" | "about" | "services" | "products" | "blog" | "contact";
 
 export const pageSeo: Record<StaticPageKey, Record<Locale, { title: string; description: string }>> = {
   home: {
@@ -44,6 +44,19 @@ export const pageSeo: Record<StaticPageKey, Record<Locale, { title: string; desc
         "Cooling tower cleaning and repair, control panel inspection, anti-scale, anti-rust and anti-algae chemicals, and custom chemical blending across Thailand.",
     },
   },
+  // หน้าสินค้ามีเฉพาะภาษาไทย (en ใช้เป็นค่าสำรองเท่านั้น: /en/products redirect ไป /th/products)
+  products: {
+    th: {
+      title: "เคมีบอยเลอร์ เคมี Cooling Tower และน้ำยาล้างตะกรัน | Runpar",
+      description:
+        "เคมีดูแลน้ำหม้อไอน้ำ Boiler น้ำหล่อเย็น Cooling Tower Chiller Condenser และน้ำยาล้างตะกรัน สนิม คราบน้ำมัน จากบริษัท รันภา จำกัด สอบถามทาง LINE หรือโทร",
+    },
+    en: {
+      title: "Boiler & Cooling Tower Water Treatment Chemicals | Runpar",
+      description:
+        "Boiler and cooling tower water treatment chemicals, chiller and condenser corrosion inhibitors, and descaling and degreasing cleaners from Runpar Co., Ltd.",
+    },
+  },
   blog: {
     th: {
       title: "บทความ Cooling Tower และเคมีภัณฑ์อุตสาหกรรม | บริษัท รันภา จำกัด",
@@ -72,6 +85,7 @@ export const pageSeo: Record<StaticPageKey, Record<Locale, { title: string; desc
 export const breadcrumbLabels: Record<Exclude<StaticPageKey, "home">, Record<Locale, string>> = {
   about: { th: "เกี่ยวกับเรา", en: "About Us" },
   services: { th: "บริการของเรา", en: "Our Services" },
+  products: { th: "สินค้า", en: "Products" },
   blog: { th: "บทความ", en: "Articles" },
   contact: { th: "ติดต่อเรา", en: "Contact Us" },
 };
