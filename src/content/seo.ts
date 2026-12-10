@@ -44,7 +44,6 @@ export const pageSeo: Record<StaticPageKey, Record<Locale, { title: string; desc
         "Cooling tower cleaning and repair, control panel inspection, anti-scale, anti-rust and anti-algae chemicals, and custom chemical blending across Thailand.",
     },
   },
-  // หน้าสินค้ามีเฉพาะภาษาไทย (en ใช้เป็นค่าสำรองเท่านั้น: /en/products redirect ไป /th/products)
   products: {
     th: {
       title: "เคมีบอยเลอร์ เคมี Cooling Tower และน้ำยาล้างตะกรัน | Runpar",
