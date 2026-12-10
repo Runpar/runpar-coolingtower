@@ -1,31 +1,24 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { redirect } from "next/navigation";
-import { asLocale, defaultLocale } from "@/lib/i18n";
+import { asLocale } from "@/lib/i18n";
 import type { LocaleParams } from "@/types/next";
-import { absoluteUrl, buildMetadata, localizedPath } from "@/lib/seo";
+import { buildMetadata, localizedPath } from "@/lib/seo";
 import { site } from "@/lib/site";
 import { lineHref, telHref } from "@/lib/company-contact";
 import BreadcrumbJsonLd from "@/components/seo/BreadcrumbJsonLd";
 import { breadcrumbLabels, pageSeo } from "@/content/seo";
-import { productCount, prepLists, whyRunpar } from "@/content/products";
+import { catalogCopy, productCount, prepLists, whyRunpar } from "@/content/products";
 import CatalogShell from "@/components/sections/products/CatalogShell";
 import ProductFinder from "@/components/sections/products/ProductFinder";
 import "@/components/sections/products/catalog.css";
 
-/** หน้าสินค้ามีเฉพาะภาษาไทย: /en/products ส่งต่อไป /th/products (ไม่มี hreflang en จนกว่าจะมีคำแปล) */
+/** หน้าสินค้า (ไทย/อังกฤษ): ข้อความทั้งหมดอยู่ใน src/content/products.ts */
 const PATH = "/products";
 
 export async function generateMetadata({ params }: LocaleParams): Promise<Metadata> {
   const locale = asLocale((await params).locale);
-  const meta = buildMetadata({ locale: defaultLocale, path: PATH, ...pageSeo.products[defaultLocale] });
-  const thUrl = absoluteUrl(localizedPath(defaultLocale, PATH));
-  return {
-    ...meta,
-    alternates: { canonical: thUrl, languages: { th: thUrl, "x-default": thUrl } },
-    ...(locale !== defaultLocale ? { robots: { index: false } } : {}),
-  };
+  return buildMetadata({ locale, path: PATH, ...pageSeo.products[locale] });
 }
 
 const PhoneIcon = () => (
@@ -46,7 +39,7 @@ const CheckIcon = () => (
 
 export default async function ProductsPage({ params }: LocaleParams) {
   const locale = asLocale((await params).locale);
-  if (locale !== defaultLocale) redirect(localizedPath(defaultLocale, PATH));
+  const copy = catalogCopy[locale];
 
   const line = lineHref(site.line);
   const external = { target: "_blank", rel: "noopener noreferrer" } as const;
@@ -64,7 +57,7 @@ export default async function ProductsPage({ params }: LocaleParams) {
               <nav aria-label="breadcrumb">
                 <ol className="crumb rv">
                   <li>
-                    <Link href={localizedPath(locale, "")}>หน้าแรก</Link>
+                    <Link href={localizedPath(locale, "")}>{copy.home}</Link>
                   </li>
                   <li aria-hidden="true" className="sep">
                     /
@@ -73,22 +66,26 @@ export default async function ProductsPage({ params }: LocaleParams) {
                 </ol>
               </nav>
               <h1 className="gt rv">
-                เคมีดูแลน้ำ Boiler
+                {copy.h1[0]}
                 <br />
-                และ Cooling Tower<span>สำหรับโรงงานและอาคาร</span>
+                {copy.h1[1]}
+                <span>{copy.h1[2]}</span>
               </h1>
               <p className="sub rv">
-                รวมเคมีอุตสาหกรรม <b>{productCount} รายการ</b> ครบทั้งงานกันตะกรัน กันกัดกร่อน ควบคุมตะไคร่ และงานล้างคราบ
-                เลือกเคมีให้ตรงกับปัญหาของระบบคุณ
+                {copy.sub[0] && `${copy.sub[0]} `}
+                <b>
+                  {productCount} {copy.sub[1]}
+                </b>{" "}
+                {copy.sub[2]}
               </p>
               <div className="hero-cta rv">
                 <a className="btn btn-gold" href={telHref(site.companyPhone)} data-cta="call_hero">
                   <PhoneIcon />
-                  โทร {site.companyPhone}
+                  {copy.call} {site.companyPhone}
                 </a>
                 <a className="btn btn-line" href={line} {...external} data-cta="line_hero">
                   <LineIcon />
-                  ปรึกษาทาง LINE
+                  {copy.lineCta}
                 </a>
               </div>
             </div>
@@ -107,7 +104,7 @@ export default async function ProductsPage({ params }: LocaleParams) {
 
         <section className="products glow" id="products">
           <div className="wrap">
-            <ProductFinder />
+            <ProductFinder locale={locale} />
           </div>
         </section>
 
@@ -115,28 +112,28 @@ export default async function ProductsPage({ params }: LocaleParams) {
           <div className="wrap prep-grid">
             <div className="rv">
               <h2 className="gt">
-                เตรียมข้อมูลนี้ไว้
+                {copy.prepTitle[0]}
                 <br />
-                เลือกเคมีได้ตรงขึ้น
+                {copy.prepTitle[1]}
               </h2>
-              <p className="lead">ส่งข้อมูลระบบให้ทีมงานทาง LINE เพื่อเลือกเคมีที่เหมาะกับคุณภาพน้ำและสภาพการเดินเครื่องของโรงงาน</p>
+              <p className="lead">{copy.prepLead}</p>
               <div className="btns">
                 <a className="btn btn-line" href={line} {...external} data-cta="line_prep">
                   <LineIcon />
-                  ส่งข้อมูลทาง LINE
+                  {copy.prepCta}
                 </a>
               </div>
             </div>
             <div className="lists rv">
               {prepLists.map((list) => (
-                <div key={list.title}>
-                  <h3>{list.title}</h3>
+                <div key={list.title.en}>
+                  <h3>{list.title[locale]}</h3>
                   <ul>
                     {list.items.map((item) => (
-                      <li key={item.text}>
+                      <li key={item.text.en}>
                         <CheckIcon />
                         <span>
-                          {item.text} {item.optional && <em>(ถ้ามี)</em>}
+                          {item.text[locale]} {item.optional && <em>{copy.optional}</em>}
                         </span>
                       </li>
                     ))}
@@ -152,23 +149,23 @@ export default async function ProductsPage({ params }: LocaleParams) {
             <figure className="why-photo rv">
               <Image
                 src="/image/catalog/cooling-tower-fillpack-cleaning.webp"
-                alt="ทีมงาน Runpar ล้าง Fill Pack ของ Cooling Tower"
+                alt={copy.whyPhotoAlt}
                 fill
                 sizes="(max-width: 860px) 100vw, 600px"
               />
             </figure>
             <div className="rv">
               <h2 className="gt">
-                ทำไมต้องเลือก
+                {copy.whyTitle}
                 <br />
-                {site.name.th}
+                {site.name[locale]}
               </h2>
               <ol>
                 {whyRunpar.map((item) => (
-                  <li key={item.title}>
+                  <li key={item.title.en}>
                     <div>
-                      <b>{item.title}</b>
-                      <p>{item.text}</p>
+                      <b>{item.title[locale]}</b>
+                      <p>{item.text[locale]}</p>
                     </div>
                   </li>
                 ))}
@@ -179,17 +176,17 @@ export default async function ProductsPage({ params }: LocaleParams) {
 
         <section className="contact" id="contact">
           <div className="wrap">
-            <h2 className="gt rv">สอบถามราคาและสูตรที่เหมาะกับระบบ</h2>
-            <p className="lead rv">ติดต่อทีมงานได้โดยตรง หรือคุยกับคุณพัฒนะ (Mixx) ผู้พัฒนาสูตรเคมี</p>
+            <h2 className="gt rv">{copy.contactTitle}</h2>
+            <p className="lead rv">{copy.contactLead}</p>
             <div className="cbox rv">
               <a href={telHref(site.companyPhone)} data-cta="call_company">
                 <PhoneIcon />
-                <small>โทรบริษัท</small>
+                <small>{copy.callCompany}</small>
                 <b>{site.companyPhone}</b>
               </a>
               <a href={telHref(site.phone)} data-cta="call_pattana">
                 <PhoneIcon />
-                <small>{site.contactPerson.th}</small>
+                <small>{site.contactPerson[locale]}</small>
                 <b>{site.phone}</b>
               </a>
               <a href={line} {...external} data-cta="line_contact">
