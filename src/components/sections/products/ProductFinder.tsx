@@ -2,12 +2,21 @@
 
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import Image from "next/image";
-import { productCount, productGroups, productImage, productSystems, type ProductSystem } from "@/content/products";
+import type { Locale } from "@/lib/i18n";
+import {
+  catalogCopy,
+  productCount,
+  productGroups,
+  productImage,
+  productSystems,
+  type ProductSystem,
+} from "@/content/products";
 
 type Filter = ProductSystem | "all";
 
 /** รายการสินค้า + ตัวกรองตามระบบ (dropdown แบบ listbox ใช้คีย์บอร์ดได้) */
-export default function ProductFinder() {
+export default function ProductFinder({ locale }: { locale: Locale }) {
+  const copy = catalogCopy[locale];
   const [filter, setFilter] = useState<Filter>("all");
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
@@ -27,7 +36,7 @@ export default function ProductFinder() {
     0,
     productSystems.findIndex((s) => s.value === filter),
   );
-  const selectedLabel = productSystems[selectedIndex]?.label;
+  const selectedLabel = productSystems[selectedIndex]?.label[locale];
   const shows = (systems: ProductSystem[]) => filter === "all" || systems.includes(filter);
   const visibleCount =
     filter === "all" ? productCount : productGroups.flatMap((g) => g.products).filter((p) => shows(p.systems)).length;
@@ -60,12 +69,12 @@ export default function ProductFinder() {
     <>
       <div className="p-head">
         <div className="rv">
-          <h2 className="gt">สินค้าของเรา</h2>
-          <p>เลือกเคมีตามระบบที่ใช้งาน สนใจตัวไหนสอบถามทาง LINE หรือโทรได้เลย</p>
+          <h2 className="gt">{copy.productsTitle}</h2>
+          <p>{copy.productsLead}</p>
         </div>
         <div className="finder rv">
           <span className="flab" id="sysLab">
-            ระบบหรืองานของคุณ
+            {copy.filterLabel}
           </span>
           <div ref={rootRef} className={`dd ${open ? "open" : ""}`}>
             <button
@@ -92,13 +101,13 @@ export default function ProductFinder() {
                   onClick={() => pick(i)}
                   onMouseEnter={() => setActive(i)}
                 >
-                  {s.label}
+                  {s.label[locale]}
                 </li>
               ))}
             </ul>
           </div>
           <div className="res" aria-live="polite">
-            แสดง <b>{visibleCount}</b> รายการ
+            {copy.showing[0]} <b>{visibleCount}</b> {copy.showing[1]}
           </div>
         </div>
       </div>
@@ -111,11 +120,11 @@ export default function ProductFinder() {
             <div className="gh rv">
               <span className="gno">{String(gi + 1).padStart(2, "0")}</span>
               <div>
-                <h2 className="gt">{group.title}</h2>
-                <p>{group.description}</p>
+                <h2 className="gt">{group.title[locale]}</h2>
+                <p>{group.description[locale]}</p>
                 {group.note && (
                   <p className="gnote">
-                    <b>{group.note.title}</b> {group.note.text}
+                    <b>{group.note.title[locale]}</b> {group.note.text[locale]}
                   </p>
                 )}
               </div>
@@ -133,7 +142,7 @@ export default function ProductFinder() {
                   </div>
                   <div className="cbody">
                     <h3>{product.name}</h3>
-                    <p>{product.description}</p>
+                    <p>{product.description[locale]}</p>
                   </div>
                 </article>
               ))}
