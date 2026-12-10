@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 import { getBlogs, getSections, getServicesWithPages } from "@/lib/api";
-import { locales } from "@/lib/i18n";
+import { defaultLocale, locales } from "@/lib/i18n";
 import { absoluteUrl, localizedPath } from "@/lib/seo";
 import { STATIC_PATHS, type StaticPath } from "@/content/routes";
 
@@ -49,5 +49,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const blogPages = blogs.flatMap((blog) => entries(`/blog/${blog.slug}`, latest([blog.updatedAt]), 0.7));
 
-  return [...staticPages, ...servicePages, ...blogPages];
+  // หน้าสินค้า: มีเฉพาะภาษาไทย (/en/products redirect ไป /th/products) จึงใส่ entry เดียว
+  const productsPage: MetadataRoute.Sitemap = [
+    { url: absoluteUrl(localizedPath(defaultLocale, "/products")), priority: 0.8 },
+  ];
+
+  return [...staticPages, ...productsPage, ...servicePages, ...blogPages];
 }
