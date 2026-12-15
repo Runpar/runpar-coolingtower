@@ -30,6 +30,9 @@ export const dynamicParams = false;
 export const metadata: Metadata = {
   metadataBase: new URL(env.siteUrl),
   icons: { icon: site.logo },
+  verification: {
+    google: "lOGrx99Tvns0dWSvb0AgGT2m_1DR-EEY7qjMflZJ_Lg",
+  },
 };
 
 export default async function LocaleLayout({
